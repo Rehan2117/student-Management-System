@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Portal Login</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #101b3f, #44318a, #7553b8);
+    padding: 20px;
+}
+
+/* LOGIN CONTAINER */
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    animation: cardAppear 0.7s ease;
+    transition: box-shadow 0.3s ease;
+}
+
+.container:hover {
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* HEADING */
+
+h1 {
+    text-align: center;
+    color: #202c55;
+    margin-bottom: 10px;
+}
+
+.logo {
+    display: inline-block;
+    animation: logoFloat 5s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+/* INPUTS */
+
+.input-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    color: #333;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    transition: border-color 0.3s ease,
+                box-shadow 0.3s ease,
+                background 0.3s ease;
+}
+
+input:focus {
+    border-color: #6651c8;
+    box-shadow: 0 0 0 4px rgba(102,81,200,0.13);
+    background: #fcfbff;
+}
+
+/* PASSWORD */
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6651c8;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* REMEMBER EMAIL */
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 5px 0 20px;
+    font-size: 13px;
+    color: #555;
+}
+
+.remember input {
+    width: auto;
+    cursor: pointer;
+    accent-color: #6651c8;
+}
+
+/* LOGIN BUTTON */
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #5141a8, #8064d8);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease,
+                filter 0.25s ease;
+}
+
+.login-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(81,65,168,0.35);
+    filter: brightness(1.08);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* REGISTER LINK */
+
+.register-link {
+    text-align: center;
+    margin-top: 22px;
+    color: #777;
+    font-size: 14px;
+}
+
+a {
+    color: #6651c8;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: #38278d;
+    text-decoration: underline;
+}
+
+/* MESSAGE */
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+/* TABLET */
+
+@media(max-width: 768px) {
+
+    body {
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 420px;
+    }
+
+}
+
+/* MOBILE */
+
+@media(max-width: 480px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .container {
+        padding: 28px 22px;
+        border-radius: 14px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    input {
+        padding: 12px;
+    }
+
+    .login-btn {
+        padding: 13px;
+    }
+
+}
+
+/* SMALL MOBILE */
+
+@media(max-width: 350px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 22px 16px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .register-link {
+        font-size: 12px;
+    }
+
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        <span class="logo">🎓</span> Student Portal
+    </h1>
+
+    <p class="subtitle">
+        Login to your account
+    </p>
+
+    <form id="loginForm">
+
+        <div class="input-group">
+
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+        </div>
+
+        <div class="input-group">
+
+            <label for="password">Password</label>
+
+            <div class="password-box">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <span
+                    class="toggle-password"
+                    id="togglePassword"
+                >
+                    Show
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="remember">
+
+            <input
+                type="checkbox"
+                id="rememberEmail"
+            >
+
+            <label for="rememberEmail">
+                Remember my email
+            </label>
+
+        </div>
+
+        <button
+            type="submit"
+            class="login-btn"
+            id="loginBtn"
+        >
+            Login
+        </button>
+
+        <p id="message"></p>
+
+    </form>
+
+    <div class="register-link">
+
+        Don't have an account?
+
+        <a href="register.html">
+            Register Here
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+// ELEMENTS
+
+const loginForm = document.getElementById("loginForm");
+
+const emailInput = document.getElementById("email");
+
+const passwordInput = document.getElementById("password");
+
+const loginBtn = document.getElementById("loginBtn");
+
+const message = document.getElementById("message");
+
+const togglePassword = document.getElementById("togglePassword");
+
+const rememberEmail = document.getElementById("rememberEmail");
+
+
+// REMEMBER EMAIL
+
+const savedEmail = localStorage.getItem("savedEmail");
+
+if (savedEmail) {
+
+    emailInput.value = savedEmail;
+
+    rememberEmail.checked = true;
+
+}
+
+
+// SHOW / HIDE PASSWORD
+
+togglePassword.addEventListener("click", function() {
+
+    if (passwordInput.type === "password") {
+
+        passwordInput.type = "text";
+
+        togglePassword.textContent = "Hide";
+
+    } else {
+
+        passwordInput.type = "password";
+
+        togglePassword.textContent = "Show";
+
+    }
+
+});
+
+
+// LOGIN FUNCTION
+
+loginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = emailInput.value.trim();
+
+    const password = passwordInput.value;
+
+
+    // REMEMBER EMAIL
+
+    if (rememberEmail.checked) {
+
+        localStorage.setItem("savedEmail", email);
+
+    } else {
+
+        localStorage.removeItem("savedEmail");
+
+    }
+
+
+    loginBtn.disabled = true;
+
+    loginBtn.textContent = "Logging in...";
+
+    message.textContent = "Please wait...";
+
+    message.style.color = "#6651c8";
+
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5000/api/students/login",
+            {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message || "Login failed"
+            );
+
+        }
+
+
+        // SAVE LOGIN INFORMATION
+
+        sessionStorage.setItem("token", data.token);
+
+        sessionStorage.setItem(
+            "loggedInStudent",
+            JSON.stringify(data.student)
+        );
+
+
+        message.textContent = "Login successful!";
+
+        message.style.color = "green";
+
+
+        alert("Welcome " + data.student.name + "!");
+
+
+        // REDIRECT TO DASHBOARD
+
+        window.location.href = "dashboard.html";
+
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+        message.style.color = "red";
+
+    } finally {
+
+        loginBtn.disabled = false;
+
+        loginBtn.textContent = "Login";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

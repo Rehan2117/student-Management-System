@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Timetable Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+h1 {
+    margin-bottom: 25px;
+    color: #222;
+}
+
+.form-box, .table-box {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    background: #44318a;
+    margin-top: 15px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.cancel-btn {
+    background: #777;
+}
+
+.edit-btn {
+    background: #1677c8;
+}
+
+.delete-btn {
+    background: #d93636;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #44318a;
+    color: white;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+#message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+@media(max-width: 750px) {
+    body {
+        padding: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📅 Timetable Management</h1>
+
+<div class="form-box">
+
+<h2 id="formTitle">Add Class Timetable</h2>
+
+<form id="timetableForm">
+
+<div class="form-grid">
+
+<input type="text" id="department" placeholder="Department (Example: CSE)" required>
+
+<select id="semester" required>
+<option value="">Select Semester</option>
+<option value="1">Semester 1</option>
+<option value="2">Semester 2</option>
+<option value="3">Semester 3</option>
+<option value="4">Semester 4</option>
+<option value="5">Semester 5</option>
+<option value="6">Semester 6</option>
+<option value="7">Semester 7</option>
+<option value="8">Semester 8</option>
+</select>
+
+<select id="day" required>
+<option value="">Select Day</option>
+<option>Monday</option>
+<option>Tuesday</option>
+<option>Wednesday</option>
+<option>Thursday</option>
+<option>Friday</option>
+<option>Saturday</option>
+</select>
+
+<input type="text" id="subject" placeholder="Subject" required>
+
+<input type="text" id="faculty" placeholder="Faculty Name" required>
+
+<input type="time" id="startTime" required>
+
+<input type="time" id="endTime" required>
+
+<input type="text" id="room" placeholder="Classroom (Example: Room 101)" required>
+
+</div>
+
+<button type="submit" id="submitBtn">Add Timetable</button>
+
+<button type="button" class="cancel-btn" id="cancelBtn" onclick="resetForm()" style="display:none;">
+Cancel Edit
+</button>
+
+</form>
+
+<p id="message"></p>
+
+</div>
+
+<div class="table-box">
+
+<h2>All Timetable Entries</h2>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>Department</th>
+<th>Semester</th>
+<th>Day</th>
+<th>Subject</th>
+<th>Faculty</th>
+<th>Time</th>
+<th>Room</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="timetableList"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:5000/api/timetable";
+
+const token = sessionStorage.getItem("token");
+
+const loggedInStudent = JSON.parse(
+    sessionStorage.getItem("loggedInStudent")
+);
+
+if (!token || !loggedInStudent || loggedInStudent.role !== "admin") {
+    alert("Admin access only!");
+    window.location.href = "index.html";
+}
+
+let editingId = null;
+
+const form = document.getElementById("timetableForm");
+
+const message = document.getElementById("message");
+
+
+// ADD OR UPDATE TIMETABLE
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const timetableData = {
+
+        department: document.getElementById("department").value.trim().toUpperCase(),
+
+        semester: document.getElementById("semester").value,
+
+        day: document.getElementById("day").value,
+
+        subject: document.getElementById("subject").value.trim(),
+
+        faculty: document.getElementById("faculty").value.trim(),
+
+        startTime: document.getElementById("startTime").value,
+
+        endTime: document.getElementById("endTime").value,
+
+        room: document.getElementById("room").value.trim()
+
+    };
+
+    if (timetableData.startTime >= timetableData.endTime) {
+        message.style.color = "red";
+        message.innerText = "End time must be after start time!";
+        return;
+    }
+
+    try {
+
+        const url = editingId
+            ? `${API_URL}/${editingId}`
+            : API_URL;
+
+        const method = editingId ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+
+            method: method,
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+
+            body: JSON.stringify(timetableData)
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Something went wrong");
+        }
+
+        message.style.color = "green";
+        message.innerText = result.message;
+
+        resetForm();
+
+        loadTimetables();
+
+    } catch(error) {
+
+        message.style.color = "red";
+        message.innerText = error.message;
+
+    }
+
+});
+
+
+// LOAD TIMETABLES
+
+async function loadTimetables() {
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+
+        });
+
+        const timetables = await response.json();
+
+        if (!response.ok) {
+            throw new Error(timetables.message || "Unable to load timetable");
+        }
+
+        const list = document.getElementById("timetableList");
+
+        list.innerHTML = "";
+
+        if (timetables.length === 0) {
+
+            list.innerHTML = `
+                <tr>
+                    <td colspan="8">No timetable entries found.</td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+        timetables.forEach(item => {
+
+            list.innerHTML += `
+
+                <tr>
+
+                    <td>${escapeHTML(item.department)}</td>
+
+                    <td>${escapeHTML(item.semester)}</td>
+
+                    <td>${escapeHTML(item.day)}</td>
+
+                    <td>${escapeHTML(item.subject)}</td>
+
+                    <td>${escapeHTML(item.faculty)}</td>
+
+                    <td>${escapeHTML(item.startTime)} - ${escapeHTML(item.endTime)}</td>
+
+                    <td>${escapeHTML(item.room)}</td>
+
+                    <td>
+                        <button class="edit-btn" onclick="editTimetable('${item._id}')">Edit</button>
+
+                        <button class="delete-btn" onclick="deleteTimetable('${item._id}')">Delete</button>
+                    </td>
+
+                </tr>
+
+            `;
+
+        });
+
+    } catch(error) {
+
+        message.style.color = "red";
+        message.innerText = error.message;
+
+    }
+
+}
+
+
+// SAFE HTML DISPLAY
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+
+    });
+
+}
+
+
+// EDIT TIMETABLE
+
+async function editTimetable(id) {
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+
+        });
+
+        const timetables = await response.json();
+
+        const item = timetables.find(t => t._id === id);
+
+        if (!item) {
+            throw new Error("Timetable entry not found");
+        }
+
+        editingId = id;
+
+        document.getElementById("department").value = item.department;
+
+        document.getElementById("semester").value = item.semester;
+
+        document.getElementById("day").value = item.day;
+
+        document.getElementById("subject").value = item.subject;
+
+        document.getElementById("faculty").value = item.faculty;
+
+        document.getElementById("startTime").value = item.startTime;
+
+        document.getElementById("endTime").value = item.endTime;
+
+        document.getElementById("room").value = item.room;
+
+        document.getElementById("formTitle").innerText = "Edit Timetable";
+
+        document.getElementById("submitBtn").innerText = "Update Timetable";
+
+        document.getElementById("cancelBtn").style.display = "inline-block";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } catch(error) {
+
+        message.style.color = "red";
+        message.innerText = error.message;
+
+    }
+
+}
+
+
+// DELETE TIMETABLE
+
+async function deleteTimetable(id) {
+
+    if (!confirm("Are you sure you want to delete this timetable entry?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(`${API_URL}/${id}`, {
+
+            method: "DELETE",
+
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to delete timetable");
+        }
+
+        message.style.color = "green";
+        message.innerText = result.message;
+
+        loadTimetables();
+
+    } catch(error) {
+
+        message.style.color = "red";
+        message.innerText = error.message;
+
+    }
+
+}
+
+
+// RESET FORM
+
+function resetForm() {
+
+    form.reset();
+
+    editingId = null;
+
+    document.getElementById("formTitle").innerText = "Add Class Timetable";
+
+    document.getElementById("submitBtn").innerText = "Add Timetable";
+
+    document.getElementById("cancelBtn").style.display = "none";
+
+}
+
+
+// INITIAL LOAD
+
+loadTimetables();
+
+</script>
+
+</body>
+</html>

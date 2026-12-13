@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Manage Announcements</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5f9;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.header h1 {
+    color: #222;
+}
+
+.back-btn {
+    background: #44318a;
+    color: white;
+    padding: 11px 18px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.form-box {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    margin-bottom: 30px;
+}
+
+.form-box h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+textarea {
+    height: 120px;
+    resize: vertical;
+}
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    font-size: 14px;
+}
+
+.publish-btn {
+    background: #44318a;
+}
+
+.cancel-btn {
+    background: #777;
+    margin-left: 8px;
+}
+
+.announcement {
+    background: white;
+    padding: 22px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.announcement h3 {
+    color: #44318a;
+    margin-bottom: 10px;
+}
+
+.announcement p {
+    color: #444;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.date {
+    color: #888;
+    font-size: 13px;
+    margin-top: 12px;
+    margin-bottom: 15px;
+}
+
+.edit-btn {
+    background: #e09b20;
+    margin-right: 8px;
+}
+
+.delete-btn {
+    background: #dc3545;
+}
+
+#statusMessage {
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📢 Announcements</h1>
+        <a href="dashboard.html" class="back-btn">← Dashboard</a>
+    </div>
+
+    <div class="form-box">
+
+        <h2 id="formHeading">Publish Announcement</h2>
+
+        <input
+            type="text"
+            id="title"
+            placeholder="Enter announcement title"
+        >
+
+        <textarea
+            id="message"
+            placeholder="Write your announcement here..."
+        ></textarea>
+
+        <p id="statusMessage"></p>
+
+        <button class="publish-btn" onclick="saveAnnouncement()">
+            Publish Announcement
+        </button>
+
+        <button
+            class="cancel-btn"
+            id="cancelBtn"
+            onclick="cancelEdit()"
+            style="display:none;"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+    <h2 style="margin-bottom:20px;">Published Announcements</h2>
+
+    <div id="announcementList">
+        Loading announcements...
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "http://localhost:5000/api/announcements";
+
+const token = sessionStorage.getItem("token");
+
+const loggedInStudent = JSON.parse(
+    sessionStorage.getItem("loggedInStudent") || "null"
+);
+
+let editingId = null;
+
+
+// CHECK ADMIN LOGIN
+
+if (!token || !loggedInStudent || loggedInStudent.role !== "admin") {
+
+    alert("Admin access required!");
+
+    window.location.href = "index.html";
+
+}
+
+
+// LOAD ANNOUNCEMENTS
+
+async function loadAnnouncements() {
+
+    try {
+
+        const response = await fetch(API_URL, {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const announcements = await response.json();
+
+        if (!response.ok) {
+            throw new Error(announcements.message || "Unable to load announcements.");
+        }
+
+        const list = document.getElementById("announcementList");
+
+        list.innerHTML = "";
+
+        if (announcements.length === 0) {
+
+            list.innerHTML = "<p>No announcements published yet.</p>";
+
+            return;
+
+        }
+
+        announcements.forEach(item => {
+
+            const card = document.createElement("div");
+
+            card.className = "announcement";
+
+            const heading = document.createElement("h3");
+            heading.textContent = item.title;
+
+            const content = document.createElement("p");
+            content.textContent = item.message;
+
+            const date = document.createElement("div");
+            date.className = "date";
+            date.textContent = "Published: " +
+                new Date(item.createdAt).toLocaleString();
+
+            const editButton = document.createElement("button");
+            editButton.className = "edit-btn";
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editAnnouncement(item);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-btn";
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = () => deleteAnnouncement(item._id);
+
+            card.appendChild(heading);
+            card.appendChild(content);
+            card.appendChild(date);
+            card.appendChild(editButton);
+            card.appendChild(deleteButton);
+
+            list.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        document.getElementById("announcementList").textContent =
+            error.message;
+
+    }
+
+}
+
+
+// PUBLISH OR UPDATE
+
+async function saveAnnouncement() {
+
+    const title = document.getElementById("title").value.trim();
+
+    const message = document.getElementById("message").value.trim();
+
+    const status = document.getElementById("statusMessage");
+
+    if (!title || !message) {
+
+        status.style.color = "red";
+        status.textContent = "Please enter both title and message.";
+
+        return;
+
+    }
+
+    try {
+
+        const url = editingId
+            ? API_URL + "/" + editingId
+            : API_URL;
+
+        const method = editingId ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+
+            method: method,
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+
+            body: JSON.stringify({
+                title,
+                message
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to save announcement.");
+        }
+
+        status.style.color = "green";
+        status.textContent = result.message;
+
+        cancelEdit();
+
+        await loadAnnouncements();
+
+    } catch (error) {
+
+        status.style.color = "red";
+        status.textContent = error.message;
+
+    }
+
+}
+
+
+// EDIT ANNOUNCEMENT
+
+function editAnnouncement(item) {
+
+    editingId = item._id;
+
+    document.getElementById("title").value = item.title;
+
+    document.getElementById("message").value = item.message;
+
+    document.getElementById("formHeading").textContent =
+        "Edit Announcement";
+
+    document.querySelector(".publish-btn").textContent =
+        "Update Announcement";
+
+    document.getElementById("cancelBtn").style.display =
+        "inline-block";
+
+    document.getElementById("statusMessage").textContent = "";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+// CANCEL EDIT
+
+function cancelEdit() {
+
+    editingId = null;
+
+    document.getElementById("title").value = "";
+
+    document.getElementById("message").value = "";
+
+    document.getElementById("formHeading").textContent =
+        "Publish Announcement";
+
+    document.querySelector(".publish-btn").textContent =
+        "Publish Announcement";
+
+    document.getElementById("cancelBtn").style.display =
+        "none";
+
+}
+
+
+// DELETE ANNOUNCEMENT
+
+async function deleteAnnouncement(id) {
+
+    if (!confirm("Are you sure you want to delete this announcement?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(API_URL + "/" + id, {
+
+            method: "DELETE",
+
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to delete announcement.");
+        }
+
+        alert(result.message);
+
+        await loadAnnouncements();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// INITIAL LOAD
+
+loadAnnouncements();
+
+</script>
+
+</body>
+</html>

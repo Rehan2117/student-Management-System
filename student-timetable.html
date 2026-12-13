@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Timetable</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.header {
+    background: #263b80;
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin-bottom: 8px;
+}
+
+.back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #263b80;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.filters {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+select, button {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    background: #263b80;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #17275d;
+}
+
+.table-box {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    background: #263b80;
+    color: white;
+}
+
+tr:hover {
+    background: #f5f6fc;
+}
+
+#status {
+    margin-top: 15px;
+    color: #444;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .header {
+        padding: 18px;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="dashboard.html" class="back">← Back to Dashboard</a>
+
+    <div class="header">
+        <h1>📅 My Timetable</h1>
+        <p>View your weekly class schedule</p>
+    </div>
+
+    <div class="filters">
+
+        <div>
+            <strong>Department:</strong>
+            <span id="department">Loading...</span>
+        </div>
+
+        <div>
+            <strong>Semester:</strong>
+
+            <select id="semester">
+                <option value="">Select Semester</option>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+            </select>
+        </div>
+
+        <button onclick="loadTimetable()">View Timetable</button>
+
+    </div>
+
+    <div class="table-box">
+
+        <h2>Weekly Class Schedule</h2>
+
+        <p id="status">Select your semester to view your timetable.</p>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Subject</th>
+                    <th>Faculty</th>
+                    <th>Room</th>
+                </tr>
+            </thead>
+
+            <tbody id="timetableBody"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:5000/api";
+
+const token = sessionStorage.getItem("token");
+
+const loggedInStudent = JSON.parse(
+    sessionStorage.getItem("loggedInStudent") || "null"
+);
+
+let studentDepartment = "";
+
+// Check student login
+if (!token || !loggedInStudent || loggedInStudent.role !== "student") {
+
+    alert("Please login as a student.");
+
+    window.location.href = "index.html";
+
+}
+
+// Load student details
+async function loadStudentDetails() {
+
+    try {
+
+        const response = await fetch(`${API_URL}/students/me`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const student = await response.json();
+
+        if (!response.ok) {
+            throw new Error(student.message || "Unable to load student details.");
+        }
+
+        studentDepartment = student.department || "";
+
+        document.getElementById("department").textContent =
+            studentDepartment || "Not available";
+
+        if (!studentDepartment) {
+            document.getElementById("status").textContent =
+                "Your department is missing from your student profile.";
+        }
+
+    } catch (error) {
+
+        document.getElementById("status").textContent = error.message;
+
+    }
+
+}
+
+// Load timetable
+async function loadTimetable() {
+
+    const semester = document.getElementById("semester").value;
+
+    const body = document.getElementById("timetableBody");
+    const status = document.getElementById("status");
+
+    body.innerHTML = "";
+
+    if (!studentDepartment) {
+        status.textContent = "Student department could not be found.";
+        return;
+    }
+
+    if (!semester) {
+        status.textContent = "Please select your semester.";
+        return;
+    }
+
+    status.textContent = "Loading timetable...";
+
+    try {
+
+        const url = `${API_URL}/timetable?department=${encodeURIComponent(studentDepartment)}&semester=${encodeURIComponent(semester)}`;
+
+        const response = await fetch(url, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load timetable.");
+        }
+
+        if (!data.length) {
+
+            status.textContent = "No timetable available for your department and semester.";
+
+            return;
+
+        }
+
+        const days = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+        ];
+
+        data.sort((a, b) => {
+
+            const dayDifference =
+                days.indexOf(a.day) - days.indexOf(b.day);
+
+            if (dayDifference !== 0) {
+                return dayDifference;
+            }
+
+            return a.startTime.localeCompare(b.startTime);
+
+        });
+
+        data.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                item.day,
+                `${item.startTime} - ${item.endTime}`,
+                item.subject,
+                item.faculty,
+                item.room
+            ];
+
+            values.forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+            body.appendChild(row);
+
+        });
+
+        status.textContent = `${data.length} classes found.`;
+
+    } catch (error) {
+
+        status.textContent = error.message;
+
+    }
+
+}
+
+// Initialize page
+loadStudentDetails();
+
+</script>
+
+</body>
+</html>

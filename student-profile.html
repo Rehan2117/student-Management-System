@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Profile</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5fb;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+.header {
+    background: #202044;
+    color: white;
+    padding: 25px 35px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.header h2 {
+    font-size: 24px;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+/* PROFILE CARD */
+
+.profile-card {
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    animation: cardAppear 0.7s ease;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.profile-card:hover {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* PROFILE TOP */
+
+.profile-top {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    background: #6651c8;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    margin: 0 auto 15px;
+    box-shadow: 0 5px 15px rgba(102,81,200,0.2);
+    animation: avatarFloat 5s ease-in-out infinite;
+}
+
+@keyframes avatarFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.profile-top h2 {
+    color: #202044;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.profile-top p {
+    color: #888;
+}
+
+/* STUDENT DETAILS */
+
+.details {
+    margin-top: 25px;
+}
+
+.detail-item {
+    padding: 18px 10px;
+    border-bottom: 1px solid #eee;
+    border-radius: 8px;
+    transition: background 0.3s ease, padding 0.3s ease;
+}
+
+.detail-item:hover {
+    background: #f7f5ff;
+    padding-left: 17px;
+}
+
+.detail-item span {
+    display: block;
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.detail-item strong {
+    color: #202044;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+/* BACK BUTTON */
+
+.back-btn {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 12px 20px;
+    background: #6651c8;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: background 0.3s ease,
+                transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.back-btn:hover {
+    background: #4938a5;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(102,81,200,0.25);
+}
+
+.back-btn:active {
+    transform: translateY(0);
+}
+
+/* ERROR MESSAGE */
+
+.error {
+    text-align: center;
+    color: #d33;
+    padding: 30px;
+    overflow-wrap: anywhere;
+}
+
+.error a {
+    display: inline-block;
+    margin-top: 20px;
+    color: #6651c8;
+    text-decoration: none;
+}
+
+.error a:hover {
+    text-decoration: underline;
+}
+
+/* TABLET RESPONSIVE */
+
+@media screen and (max-width: 768px) {
+
+    .header {
+        padding: 22px;
+    }
+
+    .container {
+        max-width: 650px;
+        margin: 35px auto;
+        padding: 18px;
+    }
+
+    .profile-card {
+        padding: 30px;
+    }
+
+}
+
+/* MOBILE RESPONSIVE */
+
+@media screen and (max-width: 600px) {
+
+    body {
+        padding-bottom: 20px;
+    }
+
+    .header {
+        padding: 20px 15px;
+        text-align: center;
+    }
+
+    .header h2 {
+        font-size: 21px;
+    }
+
+    .container {
+        margin: 20px auto;
+        padding: 12px;
+    }
+
+    .profile-card {
+        padding: 25px 18px;
+        border-radius: 12px;
+    }
+
+    .profile-top {
+        margin-bottom: 20px;
+    }
+
+    .avatar {
+        width: 85px;
+        height: 85px;
+        font-size: 35px;
+    }
+
+    .profile-top h2 {
+        font-size: 21px;
+    }
+
+    .profile-top p {
+        font-size: 14px;
+    }
+
+    .details {
+        margin-top: 20px;
+    }
+
+    .detail-item {
+        padding: 16px 5px;
+    }
+
+    .detail-item strong {
+        font-size: 15px;
+    }
+
+    .back-btn {
+        display: block;
+        text-align: center;
+        width: 100%;
+        padding: 13px;
+        margin-top: 22px;
+    }
+
+    .error {
+        padding: 20px 10px;
+        font-size: 14px;
+    }
+
+}
+
+/* SMALL MOBILE */
+
+@media screen and (max-width: 350px) {
+
+    .header h2 {
+        font-size: 19px;
+    }
+
+    .profile-card {
+        padding: 20px 14px;
+    }
+
+    .profile-top h2 {
+        font-size: 19px;
+    }
+
+    .detail-item strong {
+        font-size: 14px;
+    }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h2>🎓 Student Portal</h2>
+</div>
+
+<div class="container">
+
+    <div class="profile-card" id="profileCard">
+
+        <div class="profile-top">
+
+            <div class="avatar">👨‍🎓</div>
+
+            <h2 id="studentName">Loading...</h2>
+
+            <p>Student Profile</p>
+
+        </div>
+
+        <div class="details">
+
+            <div class="detail-item">
+                <span>Roll Number</span>
+                <strong id="studentRoll"></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Email Address</span>
+                <strong id="studentEmail"></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Department</span>
+                <strong id="studentDepartment"></strong>
+            </div>
+
+        </div>
+
+        <a href="dashboard.html" class="back-btn">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:5000/api/students";
+
+async function loadStudentProfile() {
+
+    const token = sessionStorage.getItem("token");
+
+    const loggedInStudent = JSON.parse(
+        sessionStorage.getItem("loggedInStudent") || "null"
+    );
+
+    const params = new URLSearchParams(window.location.search);
+
+    const studentId = params.get("id");
+
+    // Check login
+
+    if (!token || !loggedInStudent) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    try {
+
+        let student;
+
+        // ADMIN: Can view any student's profile
+
+        if (loggedInStudent.role === "admin") {
+
+            if (!studentId) {
+                showError("Student ID is missing!");
+                return;
+            }
+
+            const response = await fetch(API_URL, {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const students = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    students.message || "Unable to fetch student records."
+                );
+            }
+
+            student = students.find(
+                s => s._id === studentId
+            );
+
+        }
+
+        // STUDENT: Can view only their own profile
+
+        else {
+
+            const response = await fetch(API_URL + "/me", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to fetch your profile."
+                );
+            }
+
+            // Check if student is trying to access another ID
+
+            if (studentId && studentId !== data._id) {
+                showError("Access denied! You can only view your own profile.");
+                return;
+            }
+
+            student = data;
+
+        }
+
+        if (!student) {
+            showError("Student not found!");
+            return;
+        }
+
+        // Display student details
+
+        document.getElementById("studentName").textContent =
+            student.name || "N/A";
+
+        document.getElementById("studentRoll").textContent =
+            student.roll || "N/A";
+
+        document.getElementById("studentEmail").textContent =
+            student.email || "N/A";
+
+        document.getElementById("studentDepartment").textContent =
+            student.department || "N/A";
+
+    } catch (error) {
+
+        showError(error.message);
+
+    }
+
+}
+
+
+// Display Error
+
+function showError(message) {
+
+    const profileCard = document.getElementById("profileCard");
+
+    profileCard.innerHTML = "";
+
+    const errorDiv = document.createElement("div");
+    errorDiv.className = "error";
+
+    const heading = document.createElement("h2");
+    heading.textContent = message;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = "Please try again.";
+
+    const link = document.createElement("a");
+    link.href = "dashboard.html";
+    link.textContent = "← Back to Dashboard";
+
+    errorDiv.appendChild(heading);
+    errorDiv.appendChild(paragraph);
+    errorDiv.appendChild(link);
+
+    profileCard.appendChild(errorDiv);
+
+}
+
+
+// Load Profile
+
+loadStudentProfile();
+
+</script>
+
+</body>
+</html>

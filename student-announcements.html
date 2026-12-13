@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Announcements</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5f9;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.header h1 {
+    color: #222;
+}
+
+.back-btn {
+    background: #44318a;
+    color: white;
+    padding: 11px 18px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.announcement {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+.announcement h2 {
+    color: #44318a;
+    margin-bottom: 12px;
+}
+
+.announcement p {
+    color: #444;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.date {
+    color: #888;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.empty {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    color: #777;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>📢 Announcements</h1>
+
+        <a href="dashboard.html" class="back-btn">
+            ← Dashboard
+        </a>
+
+    </div>
+
+    <div id="announcementList">
+        Loading announcements...
+    </div>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:5000/api/announcements";
+
+const token = sessionStorage.getItem("token");
+
+const loggedInStudent = JSON.parse(
+    sessionStorage.getItem("loggedInStudent") || "null"
+);
+
+// CHECK STUDENT LOGIN
+
+if (
+    !token ||
+    !loggedInStudent ||
+    loggedInStudent.role !== "student"
+) {
+
+    alert("Please login as a student!");
+
+    window.location.href = "index.html";
+
+}
+
+
+// LOAD ANNOUNCEMENTS
+
+async function loadAnnouncements() {
+
+    const list = document.getElementById("announcementList");
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+
+        });
+
+        const announcements = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                announcements.message || "Unable to load announcements."
+            );
+        }
+
+        list.innerHTML = "";
+
+        if (announcements.length === 0) {
+
+            list.innerHTML = `
+                <div class="empty">
+                    <h3>No announcements available.</h3>
+                    <p>Please check again later.</p>
+                </div>
+            `;
+
+            return;
+
+        }
+
+        announcements.forEach(item => {
+
+            const card = document.createElement("div");
+
+            card.className = "announcement";
+
+            const heading = document.createElement("h2");
+            heading.textContent = "📌 " + item.title;
+
+            const message = document.createElement("p");
+            message.textContent = item.message;
+
+            const date = document.createElement("div");
+            date.className = "date";
+
+            date.textContent =
+                "Published: " +
+                new Date(item.createdAt).toLocaleString();
+
+            card.appendChild(heading);
+            card.appendChild(message);
+            card.appendChild(date);
+
+            list.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        list.innerHTML = `
+            <div class="empty">
+                ${error.message}
+            </div>
+        `;
+
+    }
+
+}
+
+
+// INITIAL LOAD
+
+loadAnnouncements();
+
+</script>
+
+</body>
+</html>

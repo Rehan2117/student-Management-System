@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Attendance</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5fb;
+    min-height: 100vh;
+}
+
+.header {
+    background: #202044;
+    color: white;
+    padding: 22px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.header h2 {
+    font-size: 22px;
+}
+
+.back-btn {
+    background: #6651c8;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 7px;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+    color: #202044;
+}
+
+.welcome p {
+    color: #777;
+    margin-top: 8px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    border-left: 5px solid #6651c8;
+}
+
+.card p {
+    color: #777;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    color: #202044;
+    font-size: 28px;
+}
+
+.card:nth-child(2) {
+    border-left-color: #22a06b;
+}
+
+.card:nth-child(3) {
+    border-left-color: #e04444;
+}
+
+.card:nth-child(4) {
+    border-left-color: #e5a12b;
+}
+
+.section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.section h2 {
+    color: #202044;
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 450px;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #f6f5fc;
+    color: #555;
+}
+
+.present {
+    color: #16834e;
+    font-weight: bold;
+}
+
+.absent {
+    color: #d33;
+    font-weight: bold;
+}
+
+.message {
+    margin-bottom: 15px;
+    color: #6651c8;
+}
+
+.empty {
+    text-align: center;
+    color: #888;
+    padding: 20px;
+}
+
+@media(max-width: 800px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 500px) {
+    .header {
+        padding: 18px;
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    .container {
+        margin: 22px auto;
+        padding: 0 12px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 15px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <h2>🎓 My Attendance</h2>
+
+    <a href="dashboard.html" class="back-btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2 id="studentName">Welcome, Student</h2>
+        <p>Here is your attendance summary.</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Days</p>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Present Days</p>
+            <h2 id="present">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Absent Days</p>
+            <h2 id="absent">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Attendance Percentage</p>
+            <h2 id="percentage">0%</h2>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>Attendance History</h2>
+
+        <p id="message" class="message">Loading attendance...</p>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="attendanceList"></tbody>
+
+        </table>
+
+        <p id="emptyMessage" class="empty" style="display:none;">
+            No attendance records found.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+const token = sessionStorage.getItem("token");
+
+const loggedInStudent = JSON.parse(
+    sessionStorage.getItem("loggedInStudent") || "null"
+);
+
+if (!token || !loggedInStudent) {
+
+    window.location.replace("index.html");
+
+} else if (loggedInStudent.role !== "student") {
+
+    window.location.replace("dashboard.html");
+
+} else {
+
+    document.getElementById("studentName").textContent =
+        "Welcome, " + loggedInStudent.name;
+
+}
+
+
+// LOAD MY ATTENDANCE
+
+async function loadMyAttendance() {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5000/api/attendance/my",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load attendance");
+        }
+
+        document.getElementById("total").textContent = data.total;
+
+        document.getElementById("present").textContent = data.present;
+
+        document.getElementById("absent").textContent = data.absent;
+
+        document.getElementById("percentage").textContent =
+            data.percentage + "%";
+
+        displayAttendance(data.attendance);
+
+        document.getElementById("message").textContent =
+            "Attendance loaded successfully.";
+
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            error.message;
+
+    }
+
+}
+
+
+// DISPLAY ATTENDANCE HISTORY
+
+function displayAttendance(records) {
+
+    const table = document.getElementById("attendanceList");
+
+    table.innerHTML = "";
+
+    document.getElementById("emptyMessage").style.display =
+        records.length === 0 ? "block" : "none";
+
+    records.forEach(function(record) {
+
+        const row = document.createElement("tr");
+
+        const dateCell = document.createElement("td");
+
+        dateCell.textContent =
+            new Date(record.date).toLocaleDateString("en-IN");
+
+        const statusCell = document.createElement("td");
+
+        statusCell.textContent = record.status;
+
+        statusCell.className =
+            record.status === "Present" ? "present" : "absent";
+
+        row.appendChild(dateCell);
+
+        row.appendChild(statusCell);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+// START
+
+if (token && loggedInStudent && loggedInStudent.role === "student") {
+
+    loadMyAttendance();
+
+}
+
+</script>
+
+</body>
+</html>

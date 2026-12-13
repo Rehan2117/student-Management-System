@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Attendance Management</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5fb;
+    min-height: 100vh;
+}
+
+.header {
+    background: #202044;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h2 {
+    font-size: 22px;
+}
+
+.back-btn {
+    background: #7553b8;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+    margin-bottom: 25px;
+}
+
+.card h3 {
+    color: #202044;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+}
+
+select, input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+    font-size: 15px;
+}
+
+select:focus, input:focus {
+    border-color: #7553b8;
+}
+
+.save-btn {
+    background: #7553b8;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.save-btn:hover {
+    background: #60409c;
+}
+
+.message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #f0eef8;
+    color: #202044;
+}
+
+.present {
+    color: green;
+    font-weight: bold;
+}
+
+.absent {
+    color: red;
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+    .header {
+        padding: 15px;
+    }
+
+    .header h2 {
+        font-size: 17px;
+    }
+
+    .container {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+    <h2>Attendance Management</h2>
+
+    <button class="back-btn" onclick="goBack()">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<div class="container">
+
+    <div class="card">
+
+        <h3>Mark Student Attendance</h3>
+
+        <form id="attendanceForm">
+
+            <div class="form-group">
+
+                <label>Select Student</label>
+
+                <select id="studentSelect" required>
+                    <option value="">Loading students...</option>
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Attendance Date</label>
+
+                <input type="date" id="attendanceDate" required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Attendance Status</label>
+
+                <select id="status" required>
+
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+
+                </select>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+                Save Attendance
+            </button>
+
+            <p class="message" id="message"></p>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h3>Attendance Records</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="attendanceTable">
+
+                    <tr>
+                        <td colspan="5">Loading attendance records...</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL = "http://localhost:5000/api";
+
+const token = sessionStorage.getItem("token");
+
+const loggedInStudent = JSON.parse(
+    sessionStorage.getItem("loggedInStudent") || "null"
+);
+
+const studentSelect = document.getElementById("studentSelect");
+const attendanceDate = document.getElementById("attendanceDate");
+const attendanceForm = document.getElementById("attendanceForm");
+const message = document.getElementById("message");
+const attendanceTable = document.getElementById("attendanceTable");
+
+// Check Admin Login
+if (!token || !loggedInStudent) {
+
+    window.location.replace("index.html");
+
+} else if (loggedInStudent.role !== "admin") {
+
+    alert("Access denied! Admin permission required.");
+    window.location.replace("dashboard.html");
+
+}
+
+// Set today's date
+const today = new Date();
+
+const localDate =
+    today.getFullYear() + "-" +
+    String(today.getMonth() + 1).padStart(2, "0") + "-" +
+    String(today.getDate()).padStart(2, "0");
+
+attendanceDate.value = localDate;
+
+// API Headers
+function getHeaders() {
+
+    return {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    };
+
+}
+
+// Load Students
+async function loadStudents() {
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/students",
+            {
+                headers: getHeaders()
+            }
+        );
+
+        const students = await response.json();
+
+        if (!response.ok) {
+            throw new Error(students.message || "Unable to load students");
+        }
+
+        studentSelect.innerHTML =
+            '<option value="">Select a Student</option>';
+
+        students.forEach(student => {
+
+            const option = document.createElement("option");
+
+            option.value = student._id;
+
+            option.textContent =
+                student.name + " (" + student.roll + ")";
+
+            studentSelect.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        studentSelect.innerHTML =
+            '<option value="">Failed to load students</option>';
+
+        message.textContent = error.message;
+
+    }
+
+}
+
+// Mark Attendance
+attendanceForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    message.textContent = "Saving attendance...";
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/attendance",
+            {
+                method: "POST",
+                headers: getHeaders(),
+
+                body: JSON.stringify({
+
+                    studentId: studentSelect.value,
+                    date: attendanceDate.value,
+                    status: document.getElementById("status").value
+
+                })
+
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Failed to save attendance");
+        }
+
+        message.style.color = "green";
+        message.textContent = "Attendance saved successfully!";
+
+        loadAttendance();
+
+    } catch (error) {
+
+        message.style.color = "red";
+        message.textContent = error.message;
+
+    }
+
+});
+
+// Load Attendance Records
+async function loadAttendance() {
+
+    try {
+
+        const response = await fetch(
+            API_URL + "/attendance",
+            {
+                headers: getHeaders()
+            }
+        );
+
+        const records = await response.json();
+
+        if (!response.ok) {
+            throw new Error(records.message || "Failed to load records");
+        }
+
+        attendanceTable.innerHTML = "";
+
+        if (records.length === 0) {
+
+            attendanceTable.innerHTML =
+                '<tr><td colspan="5">No attendance records found.</td></tr>';
+
+            return;
+
+        }
+
+        records.forEach(record => {
+
+            const row = document.createElement("tr");
+
+            const name = record.student?.name || "Unknown";
+            const roll = record.student?.roll || "-";
+            const department = record.student?.department || "-";
+
+            const date = new Date(record.date).toLocaleDateString();
+
+            const status = record.status;
+
+            row.innerHTML = `
+                <td>${escapeHTML(name)}</td>
+                <td>${escapeHTML(roll)}</td>
+                <td>${escapeHTML(department)}</td>
+                <td>${escapeHTML(date)}</td>
+                <td class="${status === "Present" ? "present" : "absent"}">
+                    ${status}
+                </td>
+            `;
+
+            attendanceTable.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        attendanceTable.innerHTML =
+            '<tr><td colspan="5">Failed to load attendance records.</td></tr>';
+
+        console.error(error);
+
+    }
+
+}
+
+// Escape displayed text
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+
+}
+
+// Back to Dashboard
+function goBack() {
+
+    window.location.href = "dashboard.html";
+
+}
+
+// Initial Loading
+if (token && loggedInStudent && loggedInStudent.role === "admin") {
+
+    loadStudents();
+    loadAttendance();
+
+}
+
+</script>
+
+</body>
+</html>

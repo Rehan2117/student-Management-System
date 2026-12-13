@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marks Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5fb;
+    min-height: 100vh;
+}
+
+.header {
+    background: #202044;
+    color: white;
+    padding: 22px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header a {
+    color: white;
+    text-decoration: none;
+    background: #6651c8;
+    padding: 10px 16px;
+    border-radius: 7px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    color: #202044;
+    margin-bottom: 20px;
+}
+
+.form-section,
+.records-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #444;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #6651c8;
+}
+
+.buttons {
+    margin-top: 22px;
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.save-btn {
+    background: #6651c8;
+    color: white;
+}
+
+.cancel-btn {
+    background: #eee;
+    color: #333;
+}
+
+.edit-btn {
+    background: #e8e4ff;
+    color: #5141a8;
+    margin: 2px;
+}
+
+.delete-btn {
+    background: #ffe5e5;
+    color: #d33;
+    margin: 2px;
+}
+
+.status {
+    margin-bottom: 15px;
+    color: #6651c8;
+    font-size: 14px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+th {
+    background: #f6f5fc;
+    color: #444;
+}
+
+tbody tr:hover {
+    background: #faf9ff;
+}
+
+@media(max-width: 750px) {
+    .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .header {
+        padding: 20px;
+    }
+}
+
+@media(max-width: 500px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        padding: 0 12px;
+    }
+
+    .form-section,
+    .records-section {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2 style="color:white;margin:0;">📊 Marks Management</h2>
+    <a href="dashboard.html">← Dashboard</a>
+</div>
+
+<div class="container">
+
+    <div class="form-section">
+
+        <h2 id="formTitle">Add Student Marks</h2>
+
+        <p class="status" id="statusMessage"></p>
+
+        <form id="marksForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="studentId">Select Student</label>
+                    <select id="studentId" required>
+                        <option value="">Select Student</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester</label>
+                    <select id="semester" required>
+                        <option value="">Select Semester</option>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Semester 3">Semester 3</option>
+                        <option value="Semester 4">Semester 4</option>
+                        <option value="Semester 5">Semester 5</option>
+                        <option value="Semester 6">Semester 6</option>
+                        <option value="Semester 7">Semester 7</option>
+                        <option value="Semester 8">Semester 8</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="examType">Exam Type</label>
+                    <select id="examType" required>
+                        <option value="">Select Exam</option>
+                        <option value="Mid 1">Mid 1</option>
+                        <option value="Mid 2">Mid 2</option>
+                        <option value="Internal">Internal</option>
+                        <option value="Semester End">Semester End</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="marksObtained">Marks Obtained</label>
+                    <input type="number" id="marksObtained" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="totalMarks">Total Marks</label>
+                    <input type="number" id="totalMarks" min="1" required>
+                </div>
+
+            </div>
+
+            <div class="buttons">
+
+                <button type="submit" class="save-btn" id="saveBtn">
+                    Save Marks
+                </button>
+
+                <button type="button" class="cancel-btn"
+                    id="cancelBtn" onclick="resetForm()" style="display:none;">
+                    Cancel Edit
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <div class="records-section">
+
+        <h2>Student Marks Records</h2>
+
+        <p class="status" id="recordsStatus">Loading records...</p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Roll Number</th>
+                        <th>Subject</th>
+                        <th>Semester</th>
+                        <th>Exam</th>
+                        <th>Marks</th>
+                        <th>Percentage</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="marksList"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const API_URL = "http://localhost:5000/api";
+
+const token = sessionStorage.getItem("token");
+
+const loggedInStudent = JSON.parse(
+    sessionStorage.getItem("loggedInStudent") || "null"
+);
+
+let marksRecords = [];
+let editingId = null;
+
+
+// CHECK ADMIN LOGIN
+
+if (
+    !token ||
+    !loggedInStudent ||
+    loggedInStudent.role !== "admin"
+) {
+
+    window.location.replace("index.html");
+
+}
+
+
+// API REQUEST
+
+async function apiRequest(url, options = {}) {
+
+    const response = await fetch(url, {
+
+        ...options,
+
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+            ...options.headers
+        }
+
+    });
+
+    const text = await response.text();
+
+    let data;
+
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        throw new Error("Invalid server response.");
+    }
+
+    if (!response.ok) {
+        throw new Error(data.message || "Something went wrong.");
+    }
+
+    return data;
+
+}
+
+
+// LOAD STUDENTS
+
+async function loadStudents() {
+
+    try {
+
+        const students = await apiRequest(API_URL + "/students");
+
+        const select = document.getElementById("studentId");
+
+        select.innerHTML = '<option value="">Select Student</option>';
+
+        students.forEach(student => {
+
+            const option = document.createElement("option");
+
+            option.value = student._id;
+
+            option.textContent =
+                student.name + " (" + student.roll + ")";
+
+            select.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        document.getElementById("statusMessage").textContent =
+            "Failed to load students: " + error.message;
+
+    }
+
+}
+
+
+// LOAD MARKS
+
+async function loadMarks() {
+
+    const status = document.getElementById("recordsStatus");
+
+    status.textContent = "Loading records...";
+
+    try {
+
+        marksRecords = await apiRequest(API_URL + "/marks");
+
+        displayMarks();
+
+        status.textContent =
+            marksRecords.length + " marks records found.";
+
+    } catch (error) {
+
+        status.textContent = error.message;
+
+    }
+
+}
+
+
+// DISPLAY MARKS
+
+function displayMarks() {
+
+    const table = document.getElementById("marksList");
+
+    table.innerHTML = "";
+
+    marksRecords.forEach(record => {
+
+        const row = document.createElement("tr");
+
+        const student = record.student || {};
+
+        const percentage =
+            ((record.marksObtained / record.totalMarks) * 100).toFixed(2);
+
+        const values = [
+
+            student.name || "Unknown",
+            student.roll || "-",
+            record.subject,
+            record.semester,
+            record.examType,
+            record.marksObtained + " / " + record.totalMarks,
+            percentage + "%"
+
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        });
+
+        const actions = document.createElement("td");
+
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "Edit";
+
+        editButton.className = "edit-btn";
+
+        editButton.onclick = () => editMarks(record._id);
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Delete";
+
+        deleteButton.className = "delete-btn";
+
+        deleteButton.onclick = () => deleteMarks(record._id);
+
+        actions.appendChild(editButton);
+
+        actions.appendChild(deleteButton);
+
+        row.appendChild(actions);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+// ADD OR UPDATE MARKS
+
+document.getElementById("marksForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const studentId = document.getElementById("studentId").value;
+
+    const subject = document.getElementById("subject").value.trim();
+
+    const semester = document.getElementById("semester").value;
+
+    const examType = document.getElementById("examType").value;
+
+    const marksObtained =
+        Number(document.getElementById("marksObtained").value);
+
+    const totalMarks =
+        Number(document.getElementById("totalMarks").value);
+
+
+    if (
+        !subject ||
+        !studentId ||
+        marksObtained < 0 ||
+        totalMarks <= 0 ||
+        marksObtained > totalMarks
+    ) {
+
+        alert("Please enter valid student and marks details.");
+
+        return;
+
+    }
+
+
+    const data = {
+
+        studentId,
+        subject,
+        semester,
+        examType,
+        marksObtained,
+        totalMarks
+
+    };
+
+
+    const saveButton = document.getElementById("saveBtn");
+
+    saveButton.disabled = true;
+
+    saveButton.textContent = "Saving...";
+
+
+    try {
+
+        if (editingId) {
+
+            await apiRequest(API_URL + "/marks/" + editingId, {
+
+                method: "PUT",
+
+                body: JSON.stringify(data)
+
+            });
+
+            alert("Marks updated successfully!");
+
+        } else {
+
+            await apiRequest(API_URL + "/marks", {
+
+                method: "POST",
+
+                body: JSON.stringify(data)
+
+            });
+
+            alert("Marks added successfully!");
+
+        }
+
+        resetForm();
+
+        await loadMarks();
+
+        document.getElementById("statusMessage").textContent =
+            "Marks saved successfully!";
+
+    } catch (error) {
+
+        alert(error.message);
+
+    } finally {
+
+        saveButton.disabled = false;
+
+        saveButton.textContent = "Save Marks";
+
+    }
+
+});
+
+
+// EDIT MARKS
+
+function editMarks(id) {
+
+    const record = marksRecords.find(item => item._id === id);
+
+    if (!record) return;
+
+    editingId = id;
+
+    document.getElementById("formTitle").textContent =
+        "Update Student Marks";
+
+    document.getElementById("studentId").value =
+        record.student._id;
+
+    // Student selection cannot be changed during editing.
+    document.getElementById("studentId").disabled = true;
+
+    document.getElementById("subject").value = record.subject;
+
+    document.getElementById("semester").value = record.semester;
+
+    document.getElementById("examType").value = record.examType;
+
+    document.getElementById("marksObtained").value =
+        record.marksObtained;
+
+    document.getElementById("totalMarks").value =
+        record.totalMarks;
+
+    document.getElementById("cancelBtn").style.display = "inline-block";
+
+    document.getElementById("formTitle").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// RESET FORM
+
+function resetForm() {
+
+    editingId = null;
+
+    document.getElementById("marksForm").reset();
+
+    document.getElementById("studentId").disabled = false;
+
+    document.getElementById("formTitle").textContent =
+        "Add Student Marks";
+
+    document.getElementById("cancelBtn").style.display = "none";
+
+}
+
+
+// DELETE MARKS
+
+async function deleteMarks(id) {
+
+    if (!confirm("Are you sure you want to delete these marks?")) {
+        return;
+    }
+
+    try {
+
+        await apiRequest(API_URL + "/marks/" + id, {
+
+            method: "DELETE"
+
+        });
+
+        alert("Marks deleted successfully!");
+
+        if (editingId === id) {
+            resetForm();
+        }
+
+        await loadMarks();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+
+// INITIAL LOAD
+
+if (token && loggedInStudent?.role === "admin") {
+
+    loadStudents();
+
+    loadMarks();
+
+}
+
+
+// BACK BUTTON PROTECTION
+
+window.addEventListener("pageshow", function() {
+
+    const currentToken = sessionStorage.getItem("token");
+
+    const currentStudent = JSON.parse(
+        sessionStorage.getItem("loggedInStudent") || "null"
+    );
+
+    if (!currentToken || !currentStudent ||
+        currentStudent.role !== "admin") {
+
+        window.location.replace("index.html");
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
